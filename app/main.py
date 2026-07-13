@@ -8,16 +8,22 @@ def main():
     st.markdown("Predictive Maintenance via Multivariate Thermodynamic Time-Series Analysis")
     st.markdown("---")
     
+    # Sidebar Dataset Selection First
+    with st.sidebar:
+        st.header("📂 Dataset Mode")
+        dataset_mode = st.radio("Select Operating Mode:", ["Deployment (Test Set)", "Diagnostics (Train Set)"])
+        is_train = (dataset_mode == "Diagnostics (Train Set)")
+    
     try:
         model = comp.load_model()
-        df = comp.load_data()
+        df = comp.load_data("train" if is_train else "test")
     except Exception as e:
-        st.error(f"Error loading data or model: {e}")
+        st.error(f"Error loading data or model: {e}\n\nHave you run Notebook 5 to generate test_ready.csv?")
         st.stop()
         
     engine_ids = df['engine_id'].unique()
     
-    # Sidebar
+    # Sidebar Engine Selection
     with st.sidebar:
         st.header("⚙️ Fleet Control")
         selected_engine = st.selectbox("Select Engine ID:", engine_ids)
